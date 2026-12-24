@@ -8,15 +8,30 @@
   const page = $('page');
   let open = null; // { app, server, latest } of the page on screen
 
-  const icon = (app) => app.icon
-    ? `<img class="icon" src="${esc(app.icon)}" alt="" width="180" height="180">`
-    : `<span class="icon blank" aria-hidden="true">+</span>`;
-  const colors = (app) => `--app:${esc(app.color)};--deep:${esc(app.deep)}`;
+  const icon = (app, size) => `<img class="icon" src="${esc(app.icon)}" alt="" width="${size}" height="${size}">`;
+  const svg = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const DOWNLOAD = svg('<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>');
+  const NEXT = svg('<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>');
+  const BACK = svg('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>');
+  const eyebrow = (num, text) => `<div class="eyebrow" data-reveal><span class="num">${esc(num)}</span>${esc(text)}</div>`;
+
+  // Headlines rise word by word, as on the main site. Never letter by letter:
+  // that breaks Hebrew.
+  const words = (text, from = 0) => text.split(' ').map((w, i) =>
+    `<span class="w"><span class="wi" style="--i:${from + i}">${esc(w)}</span></span>`).join(' ');
+
+  function show(html) {
+    page.innerHTML = html;
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+    });
+    page.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+  }
 
   // The app itself, filmed on an invented day. An app without a film shows no phone.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = (app) => !app.film ? '' : `
-    <div class="phone"><video src="${esc(app.film)}.mp4" poster="${esc(app.film)}.jpg" width="540" height="1200"
+    <div class="film" data-reveal><video src="${esc(app.film)}.mp4" poster="${esc(app.film)}.jpg" width="540" height="1200"
       ${still ? 'controls preload="none"' : 'autoplay'} muted loop playsinline
       aria-label="סרטון קצר מתוך האפליקציה ${esc(app.name)}"></video></div>`;
 
@@ -24,18 +39,22 @@
     const shown = APPS.filter((app) => !app.hidden);
     open = null;
     document.title = 'האפליקציות של Levy Platform';
-    $('account').textContent = '';
-    page.innerHTML = `
-      <section class="intro"><h1>האפליקציה שלכם, תמיד בגרסה האחרונה.</h1>
-      <p>בוחרים אפליקציה, רואים מה חדש ומורידים לטלפון.</p></section>
-      <nav class="apps" aria-label="אפליקציות">${shown.map((app) => `
-        <a href="#${esc(app.slug)}" style="${colors(app)}">${icon(app)}
-          <span class="what"><strong>${esc(app.name)}</strong><span>${esc(app.about)}</span></span>
-          <span class="now" id="now-${esc(app.slug)}"></span></a>`).join('')}</nav>`;
+    const filmed = shown.find((app) => app.film);
+    show(`
+      <header class="hero"><div class="wrap hero-grid"><div>
+        ${eyebrow('00', 'האפליקציות שלנו')}
+        <h1>${words('האפליקציה שלכם,')}<br><em>${words('תמיד בגרסה האחרונה.', 2)}</em></h1>
+        <p class="lead" data-reveal>בוחרים אפליקציה, רואים מה חדש ומורידים לטלפון.</p></div>
+        ${filmed ? phone(filmed) : ''}</div></header>
+      <section class="apps"><div class="wrap"><ol class="index">${shown.map((app, i) => `
+        <li data-reveal><a class="row" href="#${esc(app.slug)}">
+          <span class="rn">${String(i + 1).padStart(2, '0')}</span>${icon(app, 76)}
+          <h2>${esc(app.name)}</h2><p>${esc(app.about)}</p>
+          <span class="now" id="now-${esc(app.slug)}"></span><span class="ra">${NEXT}</span></a></li>`).join('')}</ol></div></section>`);
     for (const app of shown) {
       new AppServer(app).releases().then(([latest]) => {
         const now = $(`now-${app.slug}`);
-        if (now && latest) now.innerHTML = `<b>${esc(latest.version)}</b><span>${day(latest.date)}</span>`;
+        if (now && latest) now.textContent = latest.version;
       }).catch(() => {}); // The app's own page says what went wrong.
     }
   }
@@ -44,39 +63,46 @@
     const server = new AppServer(app);
     const mine = open = { app, server, latest: null };
     document.title = `${app.name} · הורדה`;
-    showAccount();
-    page.innerHTML = `<section class="hero" style="${colors(app)}"><div class="in"><div class="words">${icon(app)}<h1>${esc(app.name)}</h1><p>טוען את הגרסאות…</p></div></div></section>`;
+    page.innerHTML = '<p class="wrap loading">טוען את הגרסאות…</p>';
+    const hero = (num, label, body) => `
+      <header class="hero"><div class="wrap hero-grid"><div>
+        <a class="back" href="#home">${BACK}כל האפליקציות</a>
+        <div class="app-id">${icon(app, 76)}${eyebrow(num, label)}</div>
+        <h1>${words(app.name)}</h1><p class="lead" data-reveal>${esc(app.about)}</p>${body}</div>
+        ${phone(app)}</div></header>`;
     let releases;
-    try { releases = await server.releases(); } catch { releases = null; }
+    try { releases = await server.releases(); } catch (error) { releases = error.status === 404 ? [] : null; }
     if (open !== mine) return;
     if (!releases?.length) {
-      page.querySelector('.words p').textContent = releases
-        ? 'עוד לא יצאה גרסה להורדה.'
-        : 'הגרסאות לא נטענו. בדקו את החיבור לאינטרנט ורעננו את העמוד.';
-      return;
+      return show(hero('00', 'הורדה', `<p class="stop" data-reveal>${releases
+        ? 'עוד לא יצאה גרסה להורדה. כשתצא, היא תופיע כאן.'
+        : 'הגרסאות לא נטענו. בדקו את החיבור לאינטרנט ורעננו את העמוד.'}</p>`));
     }
     const [latest] = releases;
     mine.latest = latest;
-    page.innerHTML = `
-      <section class="hero" style="${colors(app)}"><div class="in">
-        <div class="words">${icon(app)}<h1>${esc(app.name)}</h1><p>${esc(app.about)}</p>
-          ${isApple
-            ? '<p class="stop">ההורדה היא לטלפוני אנדרואיד בלבד. באייפון אי אפשר להתקין מכאן.</p>'
-            : `<button class="btn light" id="get">הורדת גרסה ${esc(latest.version)}</button>
-               <p class="small">לאנדרואיד · ${mb(latest.size)} · ${day(latest.date)}${isAndroid ? '' : '<br>פתחו את העמוד בטלפון כדי להתקין.'}</p>`}
-        </div>${phone(app)}</div></section>
-      <section class="versions"><h2>מה חדש</h2><ol>${releases.map((r, i) => `
-        <li${i ? '' : ' class="latest"'} style="${colors(app)}"><div class="ver"><b>${esc(r.version)}</b><span>${day(r.date)}</span>${i ? '' : '<em>הגרסה האחרונה</em>'}</div>
-        <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ol></section>
-      <section class="how"><div class="in"><h2>איך מתקינים</h2><ol>
-        <li><b>מורידים</b>לוחצים על כפתור ההורדה ונכנסים עם המשתמש של האפליקציה.</li>
-        <li><b>מאשרים</b>פותחים את הקובץ. בפעם הראשונה אנדרואיד מבקש לאשר התקנה מהדפדפן.</li>
-        <li><b>מעדכנים</b>לוחצים «עדכון». לא מוחקים את האפליקציה הקיימת, והנתונים נשארים.</li>
-      </ol></div></section>`;
+    show(hero(latest.version, 'הגרסה האחרונה', (isApple
+      ? '<p class="stop" data-reveal>ההורדה היא לטלפוני אנדרואיד בלבד. באייפון אי אפשר להתקין מכאן.</p>'
+      : `<div class="hero-actions" data-reveal><button class="btn btn-ink" id="get"><span class="ico">${DOWNLOAD}</span>הורדת גרסה ${esc(latest.version)}</button></div>`) + `
+        <div class="hero-trust" data-reveal><span>לאנדרואיד</span><span class="sep"></span><span>${mb(latest.size)}</span><span class="sep"></span><span>${day(latest.date)}</span>
+          ${isApple || isAndroid ? '' : '<span class="sep"></span><span>להתקנה פותחים את העמוד בטלפון</span>'}</div>
+        <p id="account"></p>`) + `
+      <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2>מה <em>חדש</em></h2></div>
+        <ol class="rel">${releases.map((r) => `
+          <li data-reveal><div><div class="n">${esc(r.version)}</div><div class="d">${day(r.date)}</div></div>
+          <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ol></div></section>
+      <section class="process"><div class="wrap"><div class="sec-head">${eyebrow('02', 'התקנה')}<h2>איך <em>מתקינים</em></h2></div>
+        <div class="steps"><div class="line"></div>${[
+          ['מורידים', 'לוחצים על כפתור ההורדה ונכנסים עם המשתמש של האפליקציה.'],
+          ['מאשרים', 'פותחים את הקובץ. בפעם הראשונה אנדרואיד מבקש לאשר התקנה מהדפדפן.'],
+          ['מעדכנים', 'לוחצים «עדכון». לא מוחקים את האפליקציה הקיימת, והנתונים נשארים.'],
+        ].map(([title, text], i) => `
+          <div class="step" data-reveal><div class="sn">0${i + 1}</div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div></div></section>`);
+    showAccount();
     $('get')?.addEventListener('click', download);
   }
 
   function showAccount() {
+    if (!$('account')) return;
     const email = open?.server.session?.email;
     $('account').innerHTML = email ? `<bdi>${esc(email)}</bdi> <button id="out">יציאה</button>` : '';
     $('out')?.addEventListener('click', () => { open.server.signOut(); showAccount(); });
@@ -136,5 +162,14 @@
     return app ? appPage(app) : home();
   }
   addEventListener('hashchange', route);
+
+  const nav = document.querySelector('.nav');
+  const progress = document.querySelector('.progress');
+  function scrolled() {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    nav.classList.toggle('scrolled', scrollY > 8);
+    progress.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
+  }
+  addEventListener('scroll', scrolled, { passive: true });
   route();
 }

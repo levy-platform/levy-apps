@@ -8,8 +8,6 @@ const COURIER = {
   about: 'יום העבודה של המוביל: תעודות, מסלול, הודעות ללקוחות וסגירת יום.',
   icon: 'img/courier.png',
   film: 'img/courier',
-  color: '#2563EB',
-  deep: '#173E98',
 };
 const APPS = [
   {

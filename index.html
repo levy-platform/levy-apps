@@ -6,16 +6,36 @@
 <title>האפליקציות של Levy Platform</title>
 <meta name="claude:search" content="אתר ההורדות של Levy Platform בעברית. עמוד לכל אפליקציה עם הגרסה האחרונה, מה השתנה בכל גרסה, והורדה לאנדרואיד אחרי כניסה עם המשתמש של האפליקציה. An app download portal, like a small private app store.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#FAF8F4">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css?v=2">
 </head>
 <body>
-<header class="top"><a class="brand" href="#home">Levy<i>.</i>Platform</a><span id="account"></span></header>
+<div class="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Levy Platform">
+  <div class="nav-in">
+    <a class="brand" href="https://levy-platform.com/" aria-label="Levy Platform, לאתר הראשי">Levy<i>.</i>Platform</a>
+    <div class="nav-links">
+      <a href="https://levy-platform.com/#build">מה אנחנו בונים</a>
+      <a href="https://levy-platform.com/#story">עבודות</a>
+      <a href="https://levy-platform.com/#process">איך עובדים</a>
+      <a href="https://levy-platform.com/#faq">שאלות</a>
+    </div>
+    <a class="nav-cta" href="https://wa.me/972546811084" target="_blank" rel="noopener">אשמח לשיחה</a>
+  </div>
+</nav>
+
 <main id="page" tabindex="-1"></main>
-<footer><b class="brand">Levy<i>.</i>Platform</b><span>משהו לא עובד? כתבו למי ששלח לכם את הקישור.</span></footer>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="https://levy-platform.com/">Levy<i>.</i>Platform</a>
+    <div><a href="https://levy-platform.com/">levy-platform.com</a> · <a class="ltr" href="tel:+972546811084">054-681-1084</a> · <a href="mailto:matan@levy-platform.com">matan@levy-platform.com</a> · © 2026</div>
+  </div>
+</footer>
 
 <dialog id="login" aria-labelledby="login-title">
   <form id="login-form">
@@ -27,13 +47,13 @@
     <label for="password">סיסמה</label>
     <input id="password" type="password" autocomplete="current-password" dir="ltr" required>
     <p id="login-error" role="alert"></p>
-    <button class="btn" id="login-send">כניסה והורדה</button>
+    <button class="btn btn-ink" id="login-send">כניסה והורדה</button>
   </form>
 </dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/apps.js"></script>
-<script src="js/server.js"></script>
-<script src="js/site.js"></script>
+<script src="js/apps.js?v=2"></script>
+<script src="js/server.js?v=2"></script>
+<script src="js/site.js?v=2"></script>
 </body>
 </html>
