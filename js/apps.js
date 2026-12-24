@@ -3,11 +3,14 @@
 // versions are read from there. The key is the public one, which is also inside
 // the app; what it may read is decided in that project.
 // `hidden` keeps the app off the first page; its own address still works.
-// `film` is a recording of the app (.mp4, with a still in .jpg), invented data only.
+// `film` is a recording of the app (.mp4, with a still in .jpg), `route` and `day`
+// are two of its screens. Invented data only.
 const COURIER = {
   about: 'יום העבודה של המוביל: תעודות, מסלול, הודעות ללקוחות וסגירת יום.',
   icon: 'img/courier.png',
   film: 'img/courier',
+  route: 'img/courier-route.jpg',
+  day: 'img/courier-day.jpg',
 };
 const APPS = [
   {

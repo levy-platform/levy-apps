@@ -17,23 +17,22 @@
 
   // Headlines rise word by word, as on the main site. Never letter by letter:
   // that breaks Hebrew.
-  const words = (text, from = 0) => text.split(' ').map((w, i) =>
-    `<span class="w"><span class="wi" style="--i:${from + i}">${esc(w)}</span></span>`).join(' ');
+  const words = (text) => text.split(' ').map((w) =>
+    `<span class="w"><span class="wi">${esc(w)}</span></span>`).join(' ');
 
   function show(html) {
     page.innerHTML = html;
-    const seen = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
-    });
-    page.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+    animate(page);
   }
 
   // The app itself, filmed on an invented day. An app without a film shows no phone.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = (app) => !app.film ? '' : `
-    <div class="film" data-reveal><video src="${esc(app.film)}.mp4" poster="${esc(app.film)}.jpg" width="540" height="1200"
+    <div class="hero-visual" data-reveal><div class="hv">
+      <div class="ph ph-back"><img src="${esc(app.route)}" alt="" width="540" height="1200"></div>
+      <div class="ph ph-front"><video src="${esc(app.film)}.mp4" poster="${esc(app.film)}.jpg" width="540" height="1200"
       ${still ? 'controls preload="none"' : 'autoplay'} muted loop playsinline
-      aria-label="סרטון קצר מתוך האפליקציה ${esc(app.name)}"></video></div>`;
+      aria-label="סרטון קצר מתוך האפליקציה ${esc(app.name)}"></video></div></div></div>`;
 
   async function home() {
     const shown = APPS.filter((app) => !app.hidden);
@@ -43,7 +42,7 @@
     show(`
       <header class="hero"><div class="wrap hero-grid"><div>
         ${eyebrow('00', 'האפליקציות שלנו')}
-        <h1>${words('האפליקציה שלכם,')}<br><em>${words('תמיד בגרסה האחרונה.', 2)}</em></h1>
+        <h1 data-split>${words('האפליקציה שלכם,')}<br><em>${words('תמיד בגרסה האחרונה.')}</em></h1>
         <p class="lead" data-reveal>בוחרים אפליקציה, רואים מה חדש ומורידים לטלפון.</p></div>
         ${filmed ? phone(filmed) : ''}</div></header>
       <section class="apps"><div class="wrap"><ol class="index">${shown.map((app, i) => `
@@ -68,7 +67,7 @@
       <header class="hero"><div class="wrap hero-grid"><div>
         <a class="back" href="#home">${BACK}כל האפליקציות</a>
         <div class="app-id">${icon(app, 76)}${eyebrow(num, label)}</div>
-        <h1>${words(app.name)}</h1><p class="lead" data-reveal>${esc(app.about)}</p>${body}</div>
+        <h1 data-split>${words(app.name)}</h1><p class="lead" data-reveal>${esc(app.about)}</p>${body}</div>
         ${phone(app)}</div></header>`;
     let releases;
     try { releases = await server.releases(); } catch (error) { releases = error.status === 404 ? [] : null; }
@@ -86,17 +85,22 @@
         <div class="hero-trust" data-reveal><span>לאנדרואיד</span><span class="sep"></span><span>${mb(latest.size)}</span><span class="sep"></span><span>${day(latest.date)}</span>
           ${isApple || isAndroid ? '' : '<span class="sep"></span><span>להתקנה פותחים את העמוד בטלפון</span>'}</div>
         <p id="account"></p>`) + `
-      <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2>מה <em>חדש</em></h2></div>
+      <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2 data-split>${words('מה')} <em>${words('חדש')}</em></h2></div>
         <ol class="rel">${releases.map((r) => `
           <li data-reveal><div><div class="n">${esc(r.version)}</div><div class="d">${day(r.date)}</div></div>
           <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ol></div></section>
-      <section class="process"><div class="wrap"><div class="sec-head">${eyebrow('02', 'התקנה')}<h2>איך <em>מתקינים</em></h2></div>
-        <div class="steps"><div class="line"></div>${[
+      <section class="story dark"><div class="wrap"><div class="sec-head">${eyebrow('02', 'התקנה')}<h2 data-split>${words('איך')} <em>${words('מתקינים')}</em></h2></div>
+        <div class="story-grid"><div class="story-steps">${[
           ['מורידים', 'לוחצים על כפתור ההורדה ונכנסים עם המשתמש של האפליקציה.'],
-          ['מאשרים', 'פותחים את הקובץ. בפעם הראשונה אנדרואיד מבקש לאשר התקנה מהדפדפן.'],
-          ['מעדכנים', 'לוחצים «עדכון». לא מוחקים את האפליקציה הקיימת, והנתונים נשארים.'],
+          ['מאשרים', 'פותחים את הקובץ ומאשרים. בפעם הראשונה אנדרואיד מבקש לאשר התקנה מהדפדפן.'],
+          ['ממשיכים לעבוד', 'הגרסה החדשה נפתחת עם אותו משתמש ואותם נתונים. את האפליקציה הקיימת לא מוחקים.'],
         ].map(([title, text], i) => `
-          <div class="step" data-reveal><div class="sn">0${i + 1}</div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div></div></section>`);
+          <div class="sstep${i ? '' : ' is-on'}"><span class="ssn">0${i + 1}</span><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>
+        <div class="story-stage" aria-hidden="true"><div class="device"><div class="dv-notch"></div>
+          <div class="scr is-on">${icon(app, 84)}<b>${esc(app.name)}</b><small>${mb(latest.size)} · ${day(latest.date)}</small><span class="go">הורדת גרסה ${esc(latest.version)}</span></div>
+          <div class="scr ask"><div>${icon(app, 48)}<b>${esc(app.name)}</b><span>לעדכן את האפליקציה?</span><p><span>ביטול</span><span>עדכון</span></p></div></div>
+          <div class="scr shot-of"><img src="${esc(app.day)}" alt="" width="540" height="1200"></div>
+        </div></div></div></div></section>`);
     showAccount();
     $('get')?.addEventListener('click', download);
   }
@@ -133,8 +137,10 @@
     $('login-help').textContent = 'אותם אימייל וסיסמה שאיתם נכנסים לאפליקציה.';
     $('login-error').textContent = '';
     $('login').showModal();
+    animate.hold(true);
   }
 
+  $('login').addEventListener('close', () => animate.hold(false));
   $('login-close').addEventListener('click', () => $('login').close());
   $('login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -158,7 +164,7 @@
   function route() {
     if ($('login').open) $('login').close();
     const app = APPS.find((a) => a.slug === location.hash.slice(1));
-    scrollTo(0, 0);
+    animate.toTop();
     return app ? appPage(app) : home();
   }
   addEventListener('hashchange', route);
