@@ -229,10 +229,13 @@ h1,h2{text-wrap:balance}
 .rel{list-style:none;border-top:1px solid var(--line)}
 .rel>li{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) 210px;gap:16px 50px;padding:44px 0;border-bottom:1px solid var(--line)}
 .rel .n{font-family:var(--mono);font-weight:500;font-size:1.6rem;line-height:1;direction:ltr;text-align:right;letter-spacing:-.03em}
-.rel>li:first-child .n{font-size:clamp(2.4rem,4.4vw,3.6rem);color:var(--bronze)}
+.rel:not(.old)>li:first-child .n{font-size:clamp(2.4rem,4.4vw,3.6rem);color:var(--bronze)}
 .rel .d{margin-top:12px;color:var(--sub);font-size:.92rem}
 .rel .iphone{--w:210px}
 .for{display:inline-block;margin-top:16px;font-size:.8rem;padding:4px 12px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-dark)}
+.before{padding:64px 0 28px}
+.before h3{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.2}
+.before p{margin-top:10px;color:var(--sub)}
 .rel ul{list-style:none;display:flex;flex-direction:column;gap:12px}
 .rel ul li{position:relative;padding-inline-start:22px;line-height:1.5;font-size:1.08rem}
 .rel ul li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--bronze)}

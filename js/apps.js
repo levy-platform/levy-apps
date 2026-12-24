@@ -9,6 +9,9 @@
 // `news` has a film for each version, about what is new in it.
 // A film is an .mp4 with a still in .jpg, from tool/film.sh in the courier repo:
 // the iPhone simulator, invented data only.
+// `history` is what was built before the versions had numbers, by the day it was
+// built. It has no files: an old build may not fit the server of today. The films
+// show the app of today doing what was new then.
 const COURIER = {
   about: 'יום העבודה של המוביל: תעודות, מסלול, הודעות ללקוחות וסגירת יום.',
   icon: 'img/courier.png',
@@ -16,6 +19,38 @@ const COURIER = {
   day: 'films/courier/day.jpg',
   news: { '1.0.0': 'films/courier/1.0.0', '1.0.1': 'films/courier/1.0.1' },
   phones: 'לאייפון ולאנדרואיד',
+  history: [
+    { date: '2026-12-23', phones: ['אנדרואיד'], notes: [
+      'עיצוב חדש ליומן, לתשלומים הפתוחים ולסיכום היום',
+      'עבודה גם בלי אינטרנט, והשינויים נשלחים כשהחיבור חוזר',
+      'הפסקה במסלול, וסידור העצירות לפי אזורים',
+      'תעודה של כמה עמודים, ומיקום ידני על המפה כשהכתובת לא נמצאה',
+      'תשלום בהעברה בנקאית',
+    ] },
+    { date: '2026-12-14', phones: ['אנדרואיד'], notes: [
+      'הודעת ערב בנוסח חדש, עם הכתובת לאישור הלקוח',
+      'סידור המסלול לפי המיקום הנוכחי',
+      'שינוי שלא נשמר נשלח שוב לבד',
+    ] },
+    { date: '2026-12-05', phones: ['אנדרואיד'], notes: [
+      'מצב כהה שקל לקרוא בו',
+      'תעודה שכבר נמצאת ביום לא נוספת פעמיים',
+      'דמי ההובלה נרשמים בסיום האספקה',
+      'מחסן העמסה שני',
+    ] },
+    { date: '2026-12-04', phones: ['אנדרואיד'], notes: [
+      'מצלמים תעודה, והפרטים נקראים ממנה לבד',
+      'שאלון קצר בסיום כל עצירה',
+      'הודעות WhatsApp מוכנות ללקוחות',
+      'סגירת יום עם קובצי אקסל',
+      'שעות ההגעה מתעדכנות לפי הפקקים',
+    ] },
+    { date: '2026-11-30', phones: ['אנדרואיד'], notes: [
+      'הגרסה הראשונה: יומן עם העצירות של כל יום',
+      'מסלול עם שעת הגעה לכל עצירה',
+      'כניסה עם אימייל וסיסמה',
+    ] },
+  ].map((entry) => ({ ...entry, film: `films/courier/${entry.date}` })),
 };
 const APPS = [
   {

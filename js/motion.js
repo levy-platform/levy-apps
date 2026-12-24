@@ -72,7 +72,7 @@ const animate = (() => {
         .to(all('[data-reveal]', hero), { opacity: 1, y: 0, duration: 1, ease: EASE, stagger: 0.1 }, '-=0.8');
       if (page.querySelector('.hv')) {
         gsap.to('.hv', { y: -10, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-        gsap.to('.ph', { y: -70, ease: 'none', scrollTrigger: drift });
+        gsap.to('.ph', { y: narrow.matches ? -20 : -70, ease: 'none', scrollTrigger: drift });
       }
       for (const h of all('[data-split]')) {
         if (!hero.contains(h)) gsap.to(all('.wi', h), { y: 0, duration: 1.1, ease: EASE, stagger: 0.06,

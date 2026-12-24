@@ -84,10 +84,19 @@
     let releases;
     try { releases = await server.releases(); } catch (error) { releases = error.status === 404 ? [] : null; }
     if (open !== mine) return;
+    const entry = (name, about, phones, notes, path) => `
+          <li data-reveal><div><div class="n">${esc(name)}</div><div class="d">${about}</div>${phones.map((p) => `<span class="for">${esc(p)}</span>`).join(' ')}</div>
+          <ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+          ${path ? film(path, `סרטון קצר: מה חדש בגרסה ${name}`) : ''}</li>`;
+    const versions = (out) => (!out.length && !app.history ? '' : `
+      <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2 data-split>${words('מה')} <em>${words('חדש')}</em></h2></div>
+        ${out.length ? `<ol class="rel">${out.map((r) => entry(r.version, day(r.date), phonesOf(r), r.notes, app.news?.[r.version])).join('')}</ol>` : ''}
+        ${app.history ? `<div class="before" data-reveal><h3>הגרסאות הקודמות</h3><p>לגרסאות האלה עוד לא היה מספר, ולכן הן מסומנות בתאריך. אי אפשר להוריד אותן.</p></div>
+        <ol class="rel old">${app.history.map((h) => entry(h.date.split('-').reverse().map(Number).join('.'), 'לפני גרסה 1.0.0', h.phones, h.notes, h.film)).join('')}</ol>` : ''}</div></section>`);
     if (!releases?.length) {
       return show(hero('00', app.phones, `<p class="stop" data-reveal>${releases
         ? 'עוד לא יצאה גרסה להורדה. כשתצא, היא תופיע כאן.'
-        : 'הגרסאות לא נטענו. בדקו את החיבור לאינטרנט ורעננו את העמוד.'}</p>`));
+        : 'הגרסאות לא נטענו. בדקו את החיבור לאינטרנט ורעננו את העמוד.'}</p>`) + versions([]));
     }
     const [latest] = releases;
     mine.latest = latest;
@@ -96,12 +105,7 @@
       : `<div class="hero-actions" data-reveal><button class="btn btn-ink" id="get"><span class="ico">${DOWNLOAD}</span>הורדת גרסה ${esc(latest.version)}</button></div>`) + `
         <div class="hero-trust" data-reveal><span>קובץ לאנדרואיד</span><span class="sep"></span><span>${mb(latest.size)}</span><span class="sep"></span><span>${day(latest.date)}</span>
           ${isApple || isAndroid ? '' : '<span class="sep"></span><span>להתקנה פותחים את העמוד בטלפון</span>'}</div>
-        <p id="account"></p>`) + `
-      <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2 data-split>${words('מה')} <em>${words('חדש')}</em></h2></div>
-        <ol class="rel">${releases.map((r) => `
-          <li data-reveal><div><div class="n">${esc(r.version)}</div><div class="d">${day(r.date)}</div>${phonesOf(r).map((p) => `<span class="for">${p}</span>`).join(' ')}</div>
-          <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
-          ${app.news?.[r.version] ? film(app.news[r.version], `סרטון קצר: מה חדש בגרסה ${r.version}`) : ''}</li>`).join('')}</ol></div></section>
+        <p id="account"></p>`) + versions(releases) + `
       <section class="story dark"><div class="wrap"><div class="sec-head">${eyebrow('02', 'התקנה')}<h2 data-split>${words('איך')} <em>${words('מתקינים')}</em></h2></div>
         <div class="story-grid"><div class="story-steps">${[
           ['מורידים', 'לוחצים על כפתור ההורדה ונכנסים עם המשתמש של האפליקציה.'],
