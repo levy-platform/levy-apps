@@ -23,16 +23,28 @@
   function show(html) {
     page.innerHTML = html;
     animate(page);
+    playing.disconnect();
+    if (!still) page.querySelectorAll('video').forEach((v) => playing.observe(v));
   }
+  const playing = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) target.play().catch(() => {}); // Saving battery: the still stays.
+      else target.pause();
+    }
+  }, { threshold: 0.25 });
 
-  // The app itself, filmed on an invented day. An app without a film shows no phone.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Plays only while it is on the screen (see show).
+  const film = (path, label) => `<div class="iphone"><video src="${esc(path)}.mp4" poster="${esc(path)}.jpg" width="590" height="1282"
+    preload="none" muted loop playsinline ${still ? 'controls' : ''} aria-label="${esc(label)}"></video></div>`;
+
+  // The app and how it is used. An app without a film shows no phone.
   const phone = (app) => !app.film ? '' : `
     <div class="hero-visual" data-reveal><div class="hv">
-      <div class="ph ph-back"><img src="${esc(app.route)}" alt="" width="540" height="1200"></div>
-      <div class="ph ph-front"><video src="${esc(app.film)}.mp4" poster="${esc(app.film)}.jpg" width="540" height="1200"
-      ${still ? 'controls preload="none"' : 'autoplay'} muted loop playsinline
-      aria-label="סרטון קצר מתוך האפליקציה ${esc(app.name)}"></video></div></div></div>`;
+      <div class="ph">${film(app.film, `סרטון קצר: כך משתמשים באפליקציה ${app.name}`)}</div></div></div>`;
+
+  // Every file that is published today is Android's.
+  const phonesOf = (release) => (release.path ? ['אנדרואיד'] : []);
 
   async function home() {
     const shown = APPS.filter((app) => !app.hidden);
@@ -73,22 +85,23 @@
     try { releases = await server.releases(); } catch (error) { releases = error.status === 404 ? [] : null; }
     if (open !== mine) return;
     if (!releases?.length) {
-      return show(hero('00', 'הורדה', `<p class="stop" data-reveal>${releases
+      return show(hero('00', app.phones, `<p class="stop" data-reveal>${releases
         ? 'עוד לא יצאה גרסה להורדה. כשתצא, היא תופיע כאן.'
         : 'הגרסאות לא נטענו. בדקו את החיבור לאינטרנט ורעננו את העמוד.'}</p>`));
     }
     const [latest] = releases;
     mine.latest = latest;
-    show(hero(latest.version, 'הגרסה האחרונה', (isApple
-      ? '<p class="stop" data-reveal>ההורדה היא לטלפוני אנדרואיד בלבד. באייפון אי אפשר להתקין מכאן.</p>'
+    show(hero(latest.version, app.phones, (isApple
+      ? '<p class="stop" data-reveal>הקובץ שכאן הוא לאנדרואיד. באייפון עוד אי אפשר להתקין מהאתר.</p>'
       : `<div class="hero-actions" data-reveal><button class="btn btn-ink" id="get"><span class="ico">${DOWNLOAD}</span>הורדת גרסה ${esc(latest.version)}</button></div>`) + `
-        <div class="hero-trust" data-reveal><span>לאנדרואיד</span><span class="sep"></span><span>${mb(latest.size)}</span><span class="sep"></span><span>${day(latest.date)}</span>
+        <div class="hero-trust" data-reveal><span>קובץ לאנדרואיד</span><span class="sep"></span><span>${mb(latest.size)}</span><span class="sep"></span><span>${day(latest.date)}</span>
           ${isApple || isAndroid ? '' : '<span class="sep"></span><span>להתקנה פותחים את העמוד בטלפון</span>'}</div>
         <p id="account"></p>`) + `
       <section class="versions"><div class="wrap"><div class="sec-head">${eyebrow('01', 'גרסאות')}<h2 data-split>${words('מה')} <em>${words('חדש')}</em></h2></div>
         <ol class="rel">${releases.map((r) => `
-          <li data-reveal><div><div class="n">${esc(r.version)}</div><div class="d">${day(r.date)}</div></div>
-          <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ol></div></section>
+          <li data-reveal><div><div class="n">${esc(r.version)}</div><div class="d">${day(r.date)}</div>${phonesOf(r).map((p) => `<span class="for">${p}</span>`).join(' ')}</div>
+          <ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+          ${app.news?.[r.version] ? film(app.news[r.version], `סרטון קצר: מה חדש בגרסה ${r.version}`) : ''}</li>`).join('')}</ol></div></section>
       <section class="story dark"><div class="wrap"><div class="sec-head">${eyebrow('02', 'התקנה')}<h2 data-split>${words('איך')} <em>${words('מתקינים')}</em></h2></div>
         <div class="story-grid"><div class="story-steps">${[
           ['מורידים', 'לוחצים על כפתור ההורדה ונכנסים עם המשתמש של האפליקציה.'],
@@ -96,11 +109,11 @@
           ['ממשיכים לעבוד', 'הגרסה החדשה נפתחת עם אותו משתמש ואותם נתונים. את האפליקציה הקיימת לא מוחקים.'],
         ].map(([title, text], i) => `
           <div class="sstep${i ? '' : ' is-on'}"><span class="ssn">0${i + 1}</span><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>
-        <div class="story-stage" aria-hidden="true"><div class="device"><div class="dv-notch"></div>
+        <div class="story-stage" aria-hidden="true"><div class="device"><div class="iphone">
           <div class="scr is-on">${icon(app, 84)}<b>${esc(app.name)}</b><small>${mb(latest.size)} · ${day(latest.date)}</small><span class="go">הורדת גרסה ${esc(latest.version)}</span></div>
           <div class="scr ask"><div>${icon(app, 48)}<b>${esc(app.name)}</b><span>לעדכן את האפליקציה?</span><p><span>ביטול</span><span>עדכון</span></p></div></div>
-          <div class="scr shot-of"><img src="${esc(app.day)}" alt="" width="540" height="1200"></div>
-        </div></div></div></div></section>`);
+          <div class="scr shot-of"><img src="${esc(app.day)}" alt="" width="590" height="1282"></div>
+        </div></div></div></div></div></section>`);
     showAccount();
     $('get')?.addEventListener('click', download);
   }

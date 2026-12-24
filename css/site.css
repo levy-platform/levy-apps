@@ -106,13 +106,6 @@ h1 em,h2 em{font-style:normal;color:var(--bronze);white-space:nowrap}
 .hero-trust{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px;color:var(--sub);font-size:.92rem}
 .hero-trust .sep{width:4px;height:4px;border-radius:50%;background:var(--bronze)}
 
-.hv{position:relative;height:560px;max-width:460px;margin-inline:auto}
-@media(max-width:640px){.hv{height:440px}}
-.ph{position:absolute;width:250px;border-radius:38px;padding:9px;background:var(--ink);box-shadow:0 40px 80px rgba(18,16,13,.22)}
-.ph img,.ph video{display:block;width:100%;height:auto;aspect-ratio:9/20;border-radius:30px}
-.ph-front{inset-inline-end:40px;top:10px;z-index:2}
-.ph-back{inset-inline-start:10px;top:70px;width:220px;opacity:.9;transform:rotate(-6deg)}
-@media(max-width:640px){.ph{width:200px}.ph-back{width:175px}.ph-front{inset-inline-end:10px}}
 
 /* reveal: hidden states only when JS + GSAP are running */
 html.anim [data-reveal]{opacity:0;transform:translateY(26px)}
@@ -167,6 +160,20 @@ h1,h2{text-wrap:balance}
 /* On a narrow screen a long highlighted phrase has to break. */
 @media(max-width:640px){h1 em,h2 em{white-space:normal}}
 
+/* the iPhone of the films: titanium edge, black rim, island and side buttons */
+.iphone{--w:250px;position:relative;width:var(--w);aspect-ratio:430/902;padding:calc(var(--w)*.032);border-radius:calc(var(--w)*.185);
+  background:#050505;box-shadow:inset 0 0 0 calc(var(--w)*.009) #8E8A84,inset 0 0 0 calc(var(--w)*.013) #35322E,0 40px 80px rgba(18,16,13,.24)}
+.iphone::before{content:"";position:absolute;z-index:3;top:calc(var(--w)*.062);left:50%;width:29%;height:calc(var(--w)*.083);border-radius:99px;background:#050505;transform:translateX(-50%)}
+.iphone::after{content:"";position:absolute;z-index:-1;inset:0 calc(var(--w)*-.01);border-radius:3px;
+  background:linear-gradient(#77736D,#77736D) left 16%/2.2% 3.6% no-repeat,linear-gradient(#77736D,#77736D) left 24%/2.2% 7% no-repeat,linear-gradient(#77736D,#77736D) left 34%/2.2% 7% no-repeat,linear-gradient(#77736D,#77736D) right 29%/2.2% 11% no-repeat}
+.iphone>img,.iphone>video{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--w)*.152);background:var(--bg)}
+.hv{width:max-content;margin-inline:auto}
+.ph .iphone{--w:276px}
+@media(max-width:640px){.ph .iphone{--w:236px}}
+.device{width:auto;height:auto;border:0;background:none;box-shadow:none;padding:0;border-radius:0}
+.device .iphone{--w:278px}
+.scr{inset:calc(278px*.032);border-radius:calc(278px*.152)}
+
 /* the screens in the phone that stays while the install steps pass */
 .scr{align-items:center;text-align:center;background:var(--bg);color:var(--ink);font-size:.95rem}
 .scr .icon{margin-top:44px}
@@ -220,14 +227,16 @@ h1,h2{text-wrap:balance}
 
 .versions{border-top:1px solid var(--line)}
 .rel{list-style:none;border-top:1px solid var(--line)}
-.rel>li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px 70px;padding:34px 0;border-bottom:1px solid var(--line)}
+.rel>li{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) 210px;gap:16px 50px;padding:44px 0;border-bottom:1px solid var(--line)}
 .rel .n{font-family:var(--mono);font-weight:500;font-size:1.6rem;line-height:1;direction:ltr;text-align:right;letter-spacing:-.03em}
 .rel>li:first-child .n{font-size:clamp(2.4rem,4.4vw,3.6rem);color:var(--bronze)}
 .rel .d{margin-top:12px;color:var(--sub);font-size:.92rem}
+.rel .iphone{--w:210px}
+.for{display:inline-block;margin-top:16px;font-size:.8rem;padding:4px 12px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-dark)}
 .rel ul{list-style:none;display:flex;flex-direction:column;gap:12px}
 .rel ul li{position:relative;padding-inline-start:22px;line-height:1.5;font-size:1.08rem}
 .rel ul li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--bronze)}
-@media(max-width:760px){.rel>li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.rel>li{grid-template-columns:minmax(0,1fr)}.rel .iphone{margin:20px auto 0}}
 
 /* sign-in */
 dialog{margin:auto;border:1px solid var(--line);border-radius:var(--radius);padding:36px 32px 32px;width:min(430px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 40px 120px rgba(18,16,13,.35)}
