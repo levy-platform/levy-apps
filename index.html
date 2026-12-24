@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>האפליקציות של Levy Platform</title>
+<meta name="claude:search" content="אתר ההורדות של Levy Platform בעברית. עמוד לכל אפליקציה עם הגרסה האחרונה, מה השתנה בכל גרסה, והורדה לאנדרואיד אחרי כניסה עם המשתמש של האפליקציה. An app download portal, like a small private app store.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">Levy<i>.</i>Platform</a><span id="account"></span></header>
+<main id="page" tabindex="-1"></main>
+<footer><b class="brand">Levy<i>.</i>Platform</b><span>משהו לא עובד? כתבו למי ששלח לכם את הקישור.</span></footer>
+
+<dialog id="login" aria-labelledby="login-title">
+  <form id="login-form">
+    <button type="button" class="close" id="login-close" aria-label="סגירה">✕</button>
+    <h2 id="login-title"></h2>
+    <p id="login-help"></p>
+    <label for="email">אימייל</label>
+    <input id="email" type="email" autocomplete="username" dir="ltr" required>
+    <label for="password">סיסמה</label>
+    <input id="password" type="password" autocomplete="current-password" dir="ltr" required>
+    <p id="login-error" role="alert"></p>
+    <button class="btn" id="login-send">כניסה והורדה</button>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="js/apps.js"></script>
+<script src="js/server.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
