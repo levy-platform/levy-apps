@@ -162,14 +162,5 @@
     return app ? appPage(app) : home();
   }
   addEventListener('hashchange', route);
-
-  const nav = document.querySelector('.nav');
-  const progress = document.querySelector('.progress');
-  function scrolled() {
-    const room = document.documentElement.scrollHeight - innerHeight;
-    nav.classList.toggle('scrolled', scrollY > 8);
-    progress.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
-  }
-  addEventListener('scroll', scrolled, { passive: true });
   route();
 }
