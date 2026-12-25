@@ -17,7 +17,7 @@ const COURIER = {
   icon: 'img/courier.png',
   film: 'films/courier/app',
   day: 'films/courier/day.jpg',
-  news: { '1.0.0': 'films/courier/1.0.0', '1.0.1': 'films/courier/1.0.1' },
+  news: { '1.0.0': 'films/courier/1.0.0', '1.0.1': 'films/courier/1.0.1', '1.0.2': 'films/courier/1.0.2' },
   phones: 'לאייפון ולאנדרואיד',
   history: [
     { date: '2026-12-23', phones: ['אנדרואיד'], notes: [
