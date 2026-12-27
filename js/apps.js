@@ -57,7 +57,7 @@ const APPS = [
     ...COURIER,
     slug: 'courier',
     name: 'אדם הובלות',
-    server: { url: 'https://rngahttximgcylahtpuy.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZ2FodHR4aW1nY3lsYWh0cHV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDEwNTgsImV4cCI6MjExMTYxNzA1OH0.SrGWiZunj3hCcLgsY8h4OS3cp2Y3J0hU-Jk4SrhWDFs' },
+    server: { url: 'https://rngahttximgcylahtpuy.supabase.co', key: 'sb_publishable_x56ukU3kRixNUK-vAMOyyA_RCbkCTSy' },
   },
   {
     ...COURIER,
